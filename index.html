@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Store X</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: white;
+}
+
+header {
+    background: #111827;
+    padding: 10px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo img {
+    height: 60px;
+}
+
+.cart {
+    background: #22d3ee;
+    padding: 8px 15px;
+    border-radius: 20px;
+    color: black;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.games {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    padding: 40px;
+}
+
+.game-card {
+    background: #1f2937;
+    padding: 20px;
+    border-radius: 15px;
+    text-align: center;
+    transition: 0.3s;
+}
+
+.game-card:hover {
+    transform: translateY(-10px);
+}
+
+.game-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.price {
+    font-size: 18px;
+    margin: 10px 0;
+    color: #22d3ee;
+    font-weight: bold;
+}
+
+input {
+    padding: 8px;
+    border-radius: 6px;
+    border: none;
+    margin-top: 5px;
+    width: 80%;
+}
+
+button {
+    background: #22d3ee;
+    border: none;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 8px;
+    width: 100%;
+}
+
+button:hover {
+    background: #06b6d4;
+}
+
+#cart-box {
+    display: none;
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    background: #1f2937;
+    padding: 20px;
+    border-radius: 15px;
+    width: 300px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+}
+
+#cart-box ul {
+    list-style: none;
+    padding: 0;
+}
+
+.remove-btn {
+    background: red;
+    color: white;
+    border: none;
+    padding: 3px 6px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    background: #111827;
+    margin-top: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <img src="logo.svg" alt="Store X Logo">
+    </div>
+
+    <div class="cart" onclick="toggleCart()">
+        🛒 Cart (<span id="cart-count">0</span>)
+    </div>
+</header>
+
+<div id="cart-box">
+    <h3>Your Cart</h3>
+    <ul id="cart-items"></ul>
+    <p><strong>Total: <span id="cart-total">0</span> EGP</strong></p>
+    <button onclick="checkout()">Checkout</button>
+</div>
+
+<section class="games">
+
+    <!-- PES -->
+    <div class="game-card">
+        <img src="images/pes.jpg" alt="PES 2024">
+        <h2>PES 2024</h2>
+        <div class="price" id="price-PES">1500 EGP</div>
+
+        <input type="text" id="coupon-PES" placeholder="Discount code">
+        <button onclick="applyCoupon('PES',1500)">Apply Coupon</button>
+        <button onclick="addToCart('PES 2024',1500,'PES')">Add to Cart</button>
+    </div>
+
+    <!-- Fortnite -->
+    <div class="game-card">
+        <img src="images/fortnite.jpg" alt="Fortnite">
+        <h2>Fortnite V-Bucks</h2>
+        <div class="price" id="price-FORTNITE">800 EGP</div>
+
+        <input type="text" id="coupon-FORTNITE" placeholder="Discount code">
+        <button onclick="applyCoupon('FORTNITE',800)">Apply Coupon</button>
+        <button onclick="addToCart('Fortnite V-Bucks',800,'FORTNITE')">Add to Cart</button>
+    </div>
+
+    <!-- Free Fire -->
+    <div class="game-card">
+        <img src="https://via.placeholder.com/300x200" alt="Free Fire">
+        <h2>Free Fire Diamonds</h2>
+        <div class="price" id="price-FREEFIRE">500 EGP</div>
+
+        <input type="text" id="coupon-FREEFIRE" placeholder="Discount code">
+        <button onclick="applyCoupon('FREEFIRE',500)">Apply Coupon</button>
+        <button onclick="addToCart('Free Fire Diamonds',500,'FREEFIRE')">Add to Cart</button>
+    </div>
+
+</section>
+
+<footer>
+    © 2026 Store X. All rights reserved.
+</footer>
+
+<script>
+
+let cart = [];
+let discountedPrices = {};
+
+const coupons = {
+    "SALE10": { type: "percent", value: 10 },
+    "WELCOME20": { type: "percent", value: 20 },
+    "FLAT100": { type: "fixed", value: 100 }
+};
+
+function toggleCart() {
+    const box = document.getElementById("cart-box");
+    box.style.display = box.style.display === "none" ? "block" : "none";
+}
+
+function applyCoupon(gameKey, originalPrice) {
+    const input = document.getElementById("coupon-" + gameKey);
+    const code = input.value.trim().toUpperCase();
+
+    if (!coupons[code]) {
+        alert("Invalid coupon!");
+        return;
+    }
+
+    let finalPrice = originalPrice;
+
+    if (coupons[code].type === "percent") {
+        finalPrice -= originalPrice * coupons[code].value / 100;
+    } else {
+        finalPrice -= coupons[code].value;
+    }
+
+    if (finalPrice < 0) finalPrice = 0;
+
+    discountedPrices[gameKey] = finalPrice;
+
+    document.getElementById("price-" + gameKey).textContent =
+        finalPrice + " EGP (Discount Applied)";
+}
+
+function addToCart(name, originalPrice, gameKey) {
+    const price = discountedPrices[gameKey] || originalPrice;
+    cart.push({ name, price });
+    updateCart();
+}
+
+function updateCart() {
+    const items = document.getElementById("cart-items");
+    const count = document.getElementById("cart-count");
+    const totalElement = document.getElementById("cart-total");
+
+    items.innerHTML = "";
+    let total = 0;
+
+    cart.forEach((item, index) => {
+        total += item.price;
+        items.innerHTML += `
+            <li>
+                ${item.name} - ${item.price} EGP
+                <button class="remove-btn" onclick="removeItem(${index})">X</button>
+            </li>
+        `;
+    });
+
+    count.textContent = cart.length;
+    totalElement.textContent = total;
+}
+
+function removeItem(index) {
+    cart.splice(index, 1);
+    updateCart();
+}
+
+function checkout() {
+    if (cart.length === 0) {
+        alert("Cart is empty!");
+        return;
+    }
+
+    alert("Proceeding to checkout with " + cart.length + " items.");
+}
+
+</script>
+
+</body>
+</html>
